@@ -313,6 +313,10 @@ public class Controls {
 
   public native void pOnRunOnUiThread(long pasobj, int tag);
 
+  // add by virgonia 27/02/2026
+  public native void pOnScrollStatus(long pasobj, boolean status);
+
+
   // -------------------------------------------------------------------------
 //  Activity Event
 // -------------------------------------------------------------------------

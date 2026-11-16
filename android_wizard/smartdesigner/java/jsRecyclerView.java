@@ -402,7 +402,7 @@ class LoadImageTask extends AsyncTask <String, Void, Bitmap> {
 
 class RecyclerViewAdapter extends RecyclerView.Adapter<RecyclerViewAdapter.RecyclerViewHolders>  {
 
-	public IdObjects idObjects = null;
+    public IdObjects idObjects = null;
     public List<ItemObject> itemList;
     public String mItemContentDictionary; // = "TEXT|TEXT|DRAWABLE";    
     public String mItemContentDelimiter; // = "|";
@@ -583,7 +583,11 @@ class RecyclerViewAdapter extends RecyclerView.Adapter<RecyclerViewAdapter.Recyc
     		}    		    		
     		else if 	(namevalue[1].startsWith("download") ) {    			    			
     			holderView.image[i].setImageBitmap( LoadFromFile(namevalue[0]) );
-    		}    		    		
+    		}
+		// add by virgonia 10/11/2023 - blob support
+		else if (namevalue[1].startsWith("files")) {
+			holderView.image[i].setImageBitmap(LoadFromFilePath(namevalue[0]));
+                }
     		else if 	(namevalue[1].startsWith("sdcard") ) {
     			holderView.image[i].setImageBitmap( LoadFromSdcard(namevalue[0]) );    			
     		}    		
@@ -603,8 +607,13 @@ class RecyclerViewAdapter extends RecyclerView.Adapter<RecyclerViewAdapter.Recyc
        File filePath = getMyEnvDir(Environment.DIRECTORY_DOWNLOADS);	 	 	      	      
  	   return BitmapFactory.decodeFile(filePath.getPath() +"/"+_filename);
     }
-    
-    public Bitmap LoadFromSdcard(String _filename) {    	
+
+    // add by virgonia 10/11/2023
+    public Bitmap LoadFromFilePath(String _filename) { // Custom Path !!
+		return BitmapFactory.decodeFile(_filename);
+    }
+
+    public Bitmap LoadFromSdcard(String _filename) {
 	    if (Environment.getExternalStorageState().equals(Environment.MEDIA_MOUNTED) == true) {
 	    	File filePath = Environment.getExternalStorageDirectory();  //sdcard!
 	    	return BitmapFactory.decodeFile(filePath.getPath() +"/"+_filename);	   	    
@@ -2325,6 +2334,21 @@ public class jsRecyclerView extends RecyclerView /*dummy*/ { //please, fix what 
      //android:clipToPadding="false"
       this.setClipToPadding(_value);
    }
+
+    // add by virgonia 27/02/2026
+    public void SetOnScrollStatusListener(final long pascalObj) {
+        this.addOnScrollListener(new RecyclerView.OnScrollListener() {
+        @Override
+        public void onScrolled(RecyclerView rv, int dx, int dy) {
+            LinearLayoutManager lm = (LinearLayoutManager) rv.getLayoutManager();
+            int totalItemCount = lm.getItemCount();
+            int lastVisibleItem = lm.findLastVisibleItemPosition();
+
+            boolean isBottom = (lastVisibleItem >= totalItemCount - 1);
+            controls.pOnScrollStatus(pascalObj, isBottom);
+            }
+        });
+    }
 
 }
 

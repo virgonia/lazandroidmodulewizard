@@ -29,6 +29,9 @@ type
   TLayoutModel = (lmLinear, lmGrid, lmStaggeredGrid);
   TLayoutOrientation = (loVertical, loHorizontal);
 
+  // add by virgonia 27/02/2026
+  TOnScrollStatus = procedure(Sender: TObject; AtBottom: boolean) of object;
+
 
 {Draft Component code by "Lazarus Android Module Wizard" [12/21/2017 0:30:02]}
 {https://github.com/jmpessoa/lazandroidmodulewizard}
@@ -45,6 +48,8 @@ jsRecyclerView = class(jVisualControl)
     FLayoutOrientation: TLayoutOrientation;
     FColumns: integer;
     FFitsSystemWindows: boolean;
+    // add by virgonia 27/02/2026
+    FOnScrollStatus: TOnScrollStatus;
 
     FOnItemClick: TRecyclerViewOnItemClick;
     FOnItemLongClick: TRecyclerViewOnItemClick;
@@ -82,6 +87,9 @@ jsRecyclerView = class(jVisualControl)
                                                      widget: TItemContentFormat; widgetId: integer);
     procedure GenEvent_OnRecyclerViewItemWidgetTouchDown(Obj: TObject; itemIndex: integer;
                                                      widget: TItemContentFormat; widgetId: integer);
+    // add by virgonia 27/02/2026
+    procedure GenEvent_OnScrollStatus(Sender: TObject; AtBottom: boolean);
+    procedure SetOnScrollStatusListener(_pascalObj: int64);
 
     procedure SetViewParent(_viewgroup: jObject); override;
     function GetParent(): jObject;
@@ -159,7 +167,8 @@ jsRecyclerView = class(jVisualControl)
     property OnItemWidgetLongClick: TRecyclerViewOnItemWidgetTouch read FOnItemWidgetLongClick write FOnItemWidgetLongClick; // By ADiV
     property OnItemWidgetTouchUp: TRecyclerViewOnItemWidgetTouch read FOnItemWidgetTouchUp write FOnItemWidgetTouchUp; // By ADiV
     property OnItemWidgetTouchDown: TRecyclerViewOnItemWidgetTouch read FOnItemWidgetTouchDown write FOnItemWidgetTouchDown; // By ADiV
-
+    // add by virgonia 27/02/2026
+    property OnScrollStatus: TOnScrollStatus read FOnScrollStatus write FOnScrollStatus;
 end;
 
 //function jsRecyclerView_jCreate(env: PJNIEnv;_Self: int64; this: jObject): jObject;
@@ -195,6 +204,7 @@ begin
   FItemContentDelimiter:= '|';
   FItemContentFormat.Delimiter:='|';
   FItemContentFormat.StrictDelimiter:= True;
+  FOnScrollStatus:=nil;
 end;
 
 destructor jsRecyclerView.Destroy;
@@ -355,6 +365,34 @@ procedure jsRecyclerView.GenEvent_OnRecyclerViewItemWidgetTouchDown(Obj: TObject
                                                  widget: TItemContentFormat; widgetId: integer);
 begin
   if Assigned(FOnItemWidgetTouchDown) then FOnItemWidgetTouchDown(Obj, itemIndex, widget, widgetId);
+end;
+
+procedure jsRecyclerView.GenEvent_OnScrollStatus(Sender: TObject;
+  AtBottom: boolean);
+begin
+     if Assigned(FOnScrollStatus) then
+        FOnScrollStatus(Sender,AtBottom);
+end;
+
+procedure jsRecyclerView.SetOnScrollStatusListener(_pascalObj: int64);
+var
+  jParams: array[0..0] of jValue;
+begin
+  if FInitialized then
+  begin
+    jParams[0].j := _pascalObj; // isi parameter long
+    gApp.Jni.jEnv^.CallVoidMethodA(
+      gApp.Jni.jEnv,
+      FjObject,
+      gApp.Jni.jEnv^.GetMethodID(
+        gApp.Jni.jEnv,
+        gApp.Jni.jEnv^.GetObjectClass(gApp.Jni.jEnv, FjObject),
+        'SetOnScrollStatusListener',
+        '(J)V'
+      ),
+      @jParams
+    );
+  end;
 end;
 
 procedure jsRecyclerView.SetViewParent(_viewgroup: jObject);
